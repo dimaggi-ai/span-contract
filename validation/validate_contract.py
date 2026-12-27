@@ -729,8 +729,8 @@ def point_the_tenancy_block_is_optional_in_the_schema_and_round_trips() -> Point
     declared = clean_envelope(tenancy=clean_tenancy(
         lambda_sharing=LambdaSharing("ch-33", co_tenants=(CoTenant("org-blue", "job-1"),),
                                      must_not_share_with=("job-7",))))
-    restored = SpanEnvelope.from_dict(json.loads(json.dumps(declared.to_dict())))
-    bare = SpanEnvelope.from_dict(json.loads(json.dumps(clean_envelope().to_dict())))
+    restored = SpanEnvelope.from_dict(json.loads(json.dumps(declared.to_dict(), allow_nan=False)))
+    bare = SpanEnvelope.from_dict(json.loads(json.dumps(clean_envelope().to_dict(), allow_nan=False)))
     try:
         Tenancy.from_dict({"org_id": "org-blue", "tenancy_class": "shared", "quota": 4})
         misspelt_refused = False
@@ -806,7 +806,7 @@ def point_span_mode_omits_escalate() -> Point:
 def point_schema_round_trips() -> Point:
     schema = envelope_schema()
     env = clean_envelope()
-    restored = SpanEnvelope.from_dict(json.loads(json.dumps(env.to_dict())))
+    restored = SpanEnvelope.from_dict(json.loads(json.dumps(env.to_dict(), allow_nan=False)))
     required = set(schema["required"])
     return Point(
         "the-schema-matches-the-code-and-an-envelope-round-trips",
@@ -862,7 +862,7 @@ def point_audit_chain_detects_an_edit() -> Point:
         previous_hash=first["chain"],
     )
     intact = verify_chain([first, second])
-    tampered = json.loads(json.dumps(second))
+    tampered = json.loads(json.dumps(second, allow_nan=False))
     # Edit a recorded measurement rather than the verdict. Rewriting the verdict
     # is only an edit when the verdict was not already the value written, which
     # made an earlier version of this point pass or fail depending on which

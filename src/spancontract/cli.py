@@ -101,7 +101,7 @@ def _example_envelope() -> SpanEnvelope:
 
 def _print_verdict(env: SpanEnvelope, verdict, policy: Policy, as_json: bool) -> None:
     if as_json:
-        print(json.dumps(audit_record(env, verdict, policy), indent=2, default=str))
+        print(json.dumps(audit_record(env, verdict, policy), indent=2, default=str, allow_nan=False))
         return
     print(f"decision: {verdict.decision.value.upper()}")
     print(f"regime:   {env.regime} ({env.span_rtt_us:.0f} us RTT)")
@@ -148,11 +148,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "example":
-        print(json.dumps(_example_envelope().to_dict(), indent=2))
+        print(json.dumps(_example_envelope().to_dict(), indent=2, allow_nan=False))
         return 0
 
     if args.command == "schema":
-        print(json.dumps(envelope_schema(), indent=2))
+        print(json.dumps(envelope_schema(), indent=2, allow_nan=False))
         return 0
 
     if args.command == "probe":
