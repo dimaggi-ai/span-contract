@@ -118,7 +118,7 @@ class SliceRect:
             {"hall_id": self.hall_id, "origin": list(self.origin), "extent": list(self.extent)},
             sort_keys=True,
             separators=(",", ":"),
-        )
+         allow_nan=False)
 
 
 @dataclass(frozen=True)

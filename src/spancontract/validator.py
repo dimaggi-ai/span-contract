@@ -257,7 +257,7 @@ def audit_record(
         "policy": {k: (list(v) if isinstance(v, tuple) else v)
                    for k, v in asdict(policy).items()},
     }
-    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False)
     body["chain"] = hashlib.sha256((previous_hash + canonical).encode()).hexdigest()
     return body
 
@@ -267,7 +267,7 @@ def verify_chain(records: Sequence[Dict[str, Any]]) -> bool:
     previous = ""
     for record in records:
         body = {k: v for k, v in record.items() if k != "chain"}
-        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False)
         expected = hashlib.sha256((previous + canonical).encode()).hexdigest()
         if record.get("chain") != expected:
             return False
